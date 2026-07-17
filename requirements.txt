@@ -1,0 +1,38 @@
+# Core Data & Analysis
+pandas>=2.1.0
+numpy>=1.26.0
+scipy>=1.12.0
+
+# Machine Learning
+scikit-learn>=1.4.0
+xgboost>=2.0.0
+
+# Visualization
+plotly>=5.18.0
+matplotlib>=3.8.0
+seaborn>=0.13.0
+kaleido>=0.2.1
+
+# HTTP & APIs
+requests>=2.31.0
+httpx>=0.27.0
+
+# Environment & Config
+python-dotenv>=1.0.0
+
+# Jupyter
+jupyter>=1.0.0
+nbformat>=5.9.0
+ipywidgets>=8.1.0
+
+# AI / LLM
+openai>=1.30.0
+
+# SQL
+sqlparse>=0.5.0
+
+# Utilities
+tqdm>=4.66.0
+pyyaml>=6.0.0
+structlog>=24.1.0
+tenacity>=8.2.0

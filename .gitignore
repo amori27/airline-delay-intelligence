@@ -1,0 +1,59 @@
+# Environment
+.env
+.venv/
+venv/
+env/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+*.so
+
+# Data
+data/raw/*
+data/processed/*
+data/interim/*
+data/external/*
+!data/raw/.gitkeep
+!data/processed/.gitkeep
+!data/interim/.gitkeep
+!data/external/.gitkeep
+
+# Notebooks
+.ipynb_checkpoints/
+*.ipynb_checkpoints/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# ML Models
+models/*.pkl
+models/*.joblib
+!models/.gitkeep
+
+# Reports
+reports/*.pdf
+reports/*.html
+
+# Visualizations
+images/*.png
+images/*.svg
+images/*.html
+!images/.gitkeep
+
+# Logs
+*.log
+logs/
+
+# Jupyter
+.jupyter/
