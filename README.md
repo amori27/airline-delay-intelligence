@@ -433,8 +433,8 @@ GitHub: https://github.com/your-org/airline-delay-platform
 
 For questions, contributions, or collaboration:
 
-- **Issues**: [GitHub Issues](https://github.com/your-org/airline-delay-platform/issues)
-- **Email**: airline-intel@example.com
+- **Issues**: [GitHub Issues](قريبا,soon)
+- **Email**: ameerasaad2007@gmail.com
 - **Documentation**: See the [docs/](docs/) directory for comprehensive technical and business documentation
 
 ---
