@@ -12,7 +12,7 @@ from pathlib import Path
 # how pytest was invoked (no ``tests/__init__.py`` / pyproject in this repo).
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from src.utils.logging import setup_logging  # noqa: E402
+from src.utils.logging import setup_logging
 
 
 def test_setup_logging_returns_configured_logger():

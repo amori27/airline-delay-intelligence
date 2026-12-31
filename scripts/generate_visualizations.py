@@ -2,29 +2,33 @@
 """Generate all visualizations from processed data."""
 import sys
 from pathlib import Path
+
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
+from src.analysis.kpis import compute_all_kpis
+from src.data.collector import load_dataframe
 from src.utils.config import settings
 from src.utils.logging import setup_logging
-from src.data.collector import load_dataframe
 from src.visualization.charts import (
-    plot_delay_distribution, plot_airline_comparison, plot_airport_comparison,
-    plot_monthly_trends, plot_weekly_pattern, plot_time_of_day,
-    plot_delay_causes, plot_cancellation_analysis, plot_correlation_heatmap,
-    plot_pareto, plot_route_heatmap, plot_kpi_dashboard,
+    plot_airline_comparison,
+    plot_airport_comparison,
+    plot_cancellation_analysis,
+    plot_correlation_heatmap,
+    plot_delay_causes,
+    plot_delay_distribution,
+    plot_kpi_dashboard,
+    plot_monthly_trends,
+    plot_pareto,
+    plot_route_heatmap,
+    plot_time_of_day,
+    plot_weekly_pattern,
 )
-from src.analysis.kpis import compute_all_kpis
+
 
 def main():
     logger = setup_logging("visualizations")
     logger.info("Loading processed data...")
     df = load_dataframe("flights_processed")
-
-    logger.info("Loading airport lookup...")
-    try:
-        airports = load_dataframe("airports", subdir="external")
-    except FileNotFoundError:
-        airports = None
 
     logger.info("Computing KPIs for dashboard...")
     kpis = compute_all_kpis(df)
@@ -47,10 +51,9 @@ def main():
     for name, fn in charts:
         logger.info("Generating %s...", name)
         try:
-            result = fn()
-            fig = result[0] if isinstance(result, tuple) else result
+            fn()
             logger.info("  %s generated successfully", name)
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001
             logger.error("  Failed to generate %s: %s", name, e)
 
     logger.info("All visualizations generated in %s", settings.IMAGES_DIR)

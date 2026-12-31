@@ -6,13 +6,12 @@ as both high-DPI PNG and interactive HTML.
 """
 
 import logging
-from pathlib import Path
-from typing import Any, Dict, List, Optional, Tuple, Union
+from typing import Any
 
 import matplotlib
+
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-import matplotlib.ticker as mticker
 import numpy as np
 import pandas as pd
 import plotly.express as px
@@ -73,7 +72,7 @@ DELAY_CAUSE_LABELS = {
 # ---------------------------------------------------------------------------
 
 def save_figure(
-    fig: Union[go.Figure, plt.Figure],
+    fig: go.Figure | plt.Figure,
     name: str,
     subdir: str = "",
 ) -> None:
@@ -90,13 +89,13 @@ def save_figure(
         else:
             fig.savefig(str(png_path), dpi=150, bbox_inches="tight",
                         facecolor=fig.get_facecolor())
-    except Exception as exc:
+    except Exception as exc:  # noqa: BLE001
         logger.warning("PNG save failed for %s: %s", name, exc)
 
     try:
         if is_plotly:
             fig.write_html(str(html_path))
-    except Exception as exc:
+    except Exception as exc:  # noqa: BLE001
         logger.warning("HTML save failed for %s: %s", name, exc)
 
     logger.info("Saved chart %s → %s", name, out_dir)
@@ -106,21 +105,21 @@ def _apply_plotly_theme(fig: go.Figure, title: str) -> go.Figure:
     """Apply consistent dark theme, sizing, and title."""
     fig.update_layout(
         template=PLOTLY_TEMPLATE,
-        title=dict(text=title, x=0.5, font=dict(size=18)),
-        font=dict(family="Inter, Roboto, sans-serif", size=12),
-        legend=dict(
-            bgcolor="rgba(0,0,0,0)", font=dict(size=11),
-            orientation="h", yanchor="bottom", y=1.02,
-            xanchor="right", x=1,
-        ),
-        margin=dict(l=60, r=30, t=80, b=50),
+        title={"text": title, "x": 0.5, "font": {"size": 18}},
+        font={"family": "Inter, Roboto, sans-serif", "size": 12},
+        legend={
+            "bgcolor": "rgba(0,0,0,0)", "font": {"size": 11},
+            "orientation": "h", "yanchor": "bottom", "y": 1.02,
+            "xanchor": "right", "x": 1,
+        },
+        margin={"l": 60, "r": 30, "t": 80, "b": 50},
         plot_bgcolor="#1a1a2e",
         paper_bgcolor="#16213e",
     )
     return fig
 
 
-def _ensure_columns(df: pd.DataFrame, required: List[str]) -> pd.DataFrame:
+def _ensure_columns(df: pd.DataFrame, required: list[str]) -> pd.DataFrame:
     """Return df filtered to rows where all *required* columns are present."""
     missing = [c for c in required if c not in df.columns]
     if missing:
@@ -135,7 +134,7 @@ def _ensure_columns(df: pd.DataFrame, required: List[str]) -> pd.DataFrame:
 
 def plot_delay_distribution(
     df: pd.DataFrame,
-) -> Tuple[go.Figure, plt.Figure]:
+) -> tuple[go.Figure, plt.Figure]:
     """Histogram + KDE of arrival delay with marked percentiles.
 
     Business question: What does the delay distribution look like and
@@ -183,7 +182,7 @@ def plot_delay_distribution(
             color="#636efa", edgecolor="none")
 
     try:
-        import scipy.stats as stats
+        from scipy import stats
         kde_x = np.linspace(-60, 300, 500)
         kde = stats.gaussian_kde(delays)
         ax.plot(kde_x, kde(kde_x), color="#ff7f0e", lw=2, label="KDE")
@@ -267,7 +266,7 @@ def plot_airline_comparison(df: pd.DataFrame) -> go.Figure:
     fig.update_layout(
         xaxis_title="Delay Rate (%)",
         yaxis_title="",
-        yaxis=dict(tickfont=dict(size=11)),
+        yaxis={"tickfont": {"size": 11}},
     )
     _apply_plotly_theme(fig, "On-Time Performance by Airline")
     save_figure(fig, "airline_comparison", "analysis")
@@ -306,12 +305,12 @@ def plot_airport_comparison(
         x=stats["delay_pct"],
         y=stats["origin"],
         orientation="h",
-        marker=dict(
-            color=stats["delay_pct"],
-            colorscale="RdYlGn_r",
-            showscale=True,
-            colorbar=dict(title="Delay %"),
-        ),
+        marker={
+            "color": stats["delay_pct"],
+            "colorscale": "RdYlGn_r",
+            "showscale": True,
+            "colorbar": {"title": "Delay %"},
+        },
         text=stats.apply(
             lambda r: f'{r["delay_pct"]:.1f}%  (n={int(r["total_flights"]):,})',
             axis=1,
@@ -375,8 +374,8 @@ def plot_monthly_trends(df: pd.DataFrame) -> go.Figure:
         y=monthly["delay_pct"],
         name="Delay Rate (%)",
         mode="lines+markers",
-        line=dict(color="#ef553b", width=3),
-        marker=dict(size=9),
+        line={"color": "#ef553b", "width": 3},
+        marker={"size": 9},
         hovertemplate="Delay rate: %{y:.1f}%<extra></extra>",
     ), secondary_y=True)
 
@@ -435,7 +434,7 @@ def plot_weekly_pattern(df: pd.DataFrame) -> go.Figure:
     fig.update_layout(
         xaxis_title="Day of Week",
         yaxis_title="Delay Rate (%)",
-        yaxis=dict(range=[0, stats["delay_pct"].max() * 1.2]),
+        yaxis={"range": [0, stats["delay_pct"].max() * 1.2]},
     )
     _apply_plotly_theme(fig, "Delay Rate by Day of Week")
     save_figure(fig, "weekly_pattern", "analysis")
@@ -481,8 +480,8 @@ def plot_time_of_day(df: pd.DataFrame) -> go.Figure:
         y=stats["delay_pct"],
         name="Delay Rate (%)",
         mode="lines+markers",
-        line=dict(color="#ef553b", width=3),
-        marker=dict(size=8),
+        line={"color": "#ef553b", "width": 3},
+        marker={"size": 8},
         fill="tozeroy",
         fillcolor="rgba(239,85,59,0.12)",
         hovertemplate="Delay rate: %{y:.1f}%<extra></extra>",
@@ -493,13 +492,13 @@ def plot_time_of_day(df: pd.DataFrame) -> go.Figure:
     fig.add_annotation(
         x=best_hour, y=stats.loc[stats["dep_hour"] == best_hour, "delay_pct"].values[0],
         text="✓ Best hour", showarrow=True, arrowhead=2,
-        font=dict(color="#2ecc71", size=12), arrowcolor="#2ecc71",
+        font={"color": "#2ecc71", "size": 12}, arrowcolor="#2ecc71",
         ax=0, ay=-40,
     )
     fig.add_annotation(
         x=worst_hour, y=stats.loc[stats["dep_hour"] == worst_hour, "delay_pct"].values[0],
         text="✗ Worst hour", showarrow=True, arrowhead=2,
-        font=dict(color="#e74c3c", size=12), arrowcolor="#e74c3c",
+        font={"color": "#e74c3c", "size": 12}, arrowcolor="#e74c3c",
         ax=0, ay=40,
     )
 
@@ -507,7 +506,7 @@ def plot_time_of_day(df: pd.DataFrame) -> go.Figure:
     fig.update_yaxes(title_text="Delay Rate (%)", secondary_y=True)
     fig.update_layout(
         xaxis_title="Scheduled Departure Hour",
-        xaxis=dict(dtick=1),
+        xaxis={"dtick": 1},
     )
     _apply_plotly_theme(fig, "Delay Risk by Time of Day")
     save_figure(fig, "time_of_day", "analysis")
@@ -627,7 +626,7 @@ def plot_cancellation_analysis(df: pd.DataFrame) -> go.Figure:
                 labels=reason_counts["reason"],
                 values=reason_counts["count"],
                 hole=0.4,
-                marker=dict(colors=CORPORATE_PALETTE[:len(reason_counts)]),
+                marker={"colors": CORPORATE_PALETTE[:len(reason_counts)]},
                 textinfo="label+percent",
                 name="Reasons",
             ), row=1, col=2)
@@ -644,7 +643,7 @@ def plot_cancellation_analysis(df: pd.DataFrame) -> go.Figure:
 
 def plot_correlation_heatmap(
     df: pd.DataFrame,
-) -> Tuple[go.Figure, plt.Figure]:
+) -> tuple[go.Figure, plt.Figure]:
     """Correlation heatmap of numeric delay features.
 
     Business question: How do different delay metrics correlate?
@@ -683,7 +682,7 @@ def plot_correlation_heatmap(
         zmin=-1, zmax=1,
         text=np.round(corr.values, 2),
         texttemplate="%{text}",
-        textfont=dict(size=10),
+        textfont={"size": 10},
         hovertemplate=(
             "%{x} vs %{y}<br>r = %{z:.3f}<extra></extra>"
         ),
@@ -723,7 +722,7 @@ def plot_correlation_heatmap(
 
 def plot_delay_map(
     df: pd.DataFrame,
-    airport_lookup: Optional[pd.DataFrame] = None,
+    airport_lookup: pd.DataFrame | None = None,
     sample: int = 5000,
 ) -> go.Figure:
     """Scatter geo plot of origin airports sized by delay rate.
@@ -769,7 +768,7 @@ def plot_delay_map(
         stats = stats.merge(coords, on="origin", how="inner")
     else:
         # Fallback: use a built-in mapping of major US airport coordinates
-        MAJOR_AIRPORTS: Dict[str, Tuple[float, float]] = {
+        MAJOR_AIRPORTS: dict[str, tuple[float, float]] = {
             "ATL": (33.64, -84.43), "DFW": (32.90, -97.04),
             "DEN": (39.86, -104.67), "ORD": (41.97, -87.91),
             "LAX": (33.94, -118.41), "JFK": (40.64, -73.78),
@@ -805,14 +804,14 @@ def plot_delay_map(
             axis=1,
         ),
         hoverinfo="text",
-        marker=dict(
-            size=stats["total_flights"].clip(10, sample).pow(0.5).values,
-            color=stats["delay_pct"],
-            colorscale="RdYlGn_r",
-            colorbar=dict(title="Delay %"),
-            opacity=0.8,
-            line=dict(width=0.5, color="white"),
-        ),
+        marker={
+            "size": stats["total_flights"].clip(10, sample).pow(0.5).values,
+            "color": stats["delay_pct"],
+            "colorscale": "RdYlGn_r",
+            "colorbar": {"title": "Delay %"},
+            "opacity": 0.8,
+            "line": {"width": 0.5, "color": "white"},
+        },
     ))
 
     fig.update_geos(
@@ -871,8 +870,8 @@ def plot_pareto(df: pd.DataFrame) -> go.Figure:
         x=labels, y=cum_pct,
         name="Cumulative %",
         mode="lines+markers",
-        line=dict(color="#ef553b", width=3),
-        marker=dict(size=10),
+        line={"color": "#ef553b", "width": 3},
+        marker={"size": 10},
         hovertemplate="%{x}: %{y:.1f}%<extra></extra>",
     ), secondary_y=True)
 
@@ -881,7 +880,7 @@ def plot_pareto(df: pd.DataFrame) -> go.Figure:
         secondary_y=True,
         annotation_text="80% threshold",
         annotation_position="top right",
-        annotation_font=dict(color="#2ecc71"),
+        annotation_font={"color": "#2ecc71"},
     )
 
     fig.update_yaxes(title_text="Total Delay (minutes)", secondary_y=False)
@@ -925,12 +924,12 @@ def plot_route_heatmap(
         x=route_stats["delay_pct"],
         y=route_stats["route"],
         orientation="h",
-        marker=dict(
-            color=route_stats["delay_pct"],
-            colorscale="RdYlGn_r",
-            showscale=True,
-            colorbar=dict(title="Delay %"),
-        ),
+        marker={
+            "color": route_stats["delay_pct"],
+            "colorscale": "RdYlGn_r",
+            "showscale": True,
+            "colorbar": {"title": "Delay %"},
+        },
         text=route_stats.apply(
             lambda r: f'{r["delay_pct"]:.1f}%  (n={int(r["total_flights"]):,})',
             axis=1,
@@ -957,7 +956,7 @@ def plot_route_heatmap(
 # 13. ML results comparison
 # ===========================================================================
 
-def plot_ml_results(results_dict: Dict[str, Dict[str, float]]) -> go.Figure:
+def plot_ml_results(results_dict: dict[str, dict[str, float]]) -> go.Figure:
     """Side-by-side bar chart comparing model metrics.
 
     Business question: Which ML model performs best for delay prediction?
@@ -987,7 +986,7 @@ def plot_ml_results(results_dict: Dict[str, Dict[str, float]]) -> go.Figure:
         barmode="group",
         xaxis_title="Model",
         yaxis_title="Score",
-        yaxis=dict(range=[0, 1.1]),
+        yaxis={"range": [0, 1.1]},
     )
     _apply_plotly_theme(fig, "ML Model Performance Comparison")
     save_figure(fig, "ml_results", "ml")
@@ -999,8 +998,8 @@ def plot_ml_results(results_dict: Dict[str, Dict[str, float]]) -> go.Figure:
 # ===========================================================================
 
 def plot_confusion_matrices(
-    results_dict: Dict[str, Any],
-) -> Tuple[go.Figure, plt.Figure]:
+    results_dict: dict[str, Any],
+) -> tuple[go.Figure, plt.Figure]:
     """Confusion matrix heatmaps for all models.
 
     Business question: How do prediction errors differ across models?
@@ -1040,7 +1039,7 @@ def plot_confusion_matrices(
             colorscale="Blues",
             text=cm.astype(str),
             texttemplate="%{text}",
-            textfont=dict(size=14, color="white"),
+            textfont={"size": 14, "color": "white"},
             showscale=False,
             hovertemplate="Actual: %{y}<br>Predicted: %{x}<br>Count: %{z}<extra></extra>",
         ), row=r, col=c)
@@ -1088,7 +1087,7 @@ def plot_confusion_matrices(
 # ===========================================================================
 
 def plot_feature_importance(
-    importance_list: List[Dict[str, Any]],
+    importance_list: list[dict[str, Any]],
     model_name: str = "Model",
 ) -> go.Figure:
     """Horizontal bar of top 15 features.
@@ -1121,12 +1120,12 @@ def plot_feature_importance(
         y=df_imp["feature"],
         x=df_imp["importance"],
         orientation="h",
-        marker=dict(
-            color=df_imp["importance_norm"],
-            colorscale="Viridis",
-            showscale=True,
-            colorbar=dict(title="Relative"),
-        ),
+        marker={
+            "color": df_imp["importance_norm"],
+            "colorscale": "Viridis",
+            "showscale": True,
+            "colorbar": {"title": "Relative"},
+        },
         text=df_imp["importance"].apply(lambda v: f"{v:.4f}"),
         textposition="outside",
         hovertemplate="<b>%{y}</b><br>Importance: %{x:.4f}<extra></extra>",
@@ -1150,7 +1149,6 @@ def plot_airport_clusters(cluster_df: pd.DataFrame) -> go.Figure:
 
     Business question: What distinct airport delay patterns exist?
     """
-    required = ["origin"]
     pca_cols = [c for c in cluster_df.columns if c.startswith("pc_")]
     cluster_col = "cluster" if "cluster" in cluster_df.columns else None
 
@@ -1178,7 +1176,7 @@ def plot_airport_clusters(cluster_df: pd.DataFrame) -> go.Figure:
             template=PLOTLY_TEMPLATE,
         )
 
-    fig.update_traces(marker=dict(size=8, opacity=0.8))
+    fig.update_traces(marker={"size": 8, "opacity": 0.8})
     _apply_plotly_theme(fig, "Airport Delay Clusters (PCA Projection)")
     save_figure(fig, "airport_clusters", "analysis")
     return fig
@@ -1190,7 +1188,7 @@ def plot_airport_clusters(cluster_df: pd.DataFrame) -> go.Figure:
 
 def plot_time_series_decomposition(
     ts_df: pd.DataFrame,
-) -> Tuple[go.Figure, plt.Figure]:
+) -> tuple[go.Figure, plt.Figure]:
     """Multi-panel time series showing trend and seasonality.
 
     Business question: What are the underlying trends in delay rates over time?
@@ -1233,21 +1231,21 @@ def plot_time_series_decomposition(
     go_fig.add_trace(go.Scatter(
         x=ts_df["date"], y=ts_df["value"],
         mode="lines", name="Observed",
-        line=dict(color="#636efa", width=1.5),
+        line={"color": "#636efa", "width": 1.5},
         hovertemplate="%{x|%Y-%m-%d}<br>Value: %{y:.3f}<extra></extra>",
     ), row=1, col=1)
 
     go_fig.add_trace(go.Scatter(
         x=ts_df["date"], y=ts_df["trend"],
         mode="lines", name="Trend",
-        line=dict(color="#ef553b", width=2.5),
+        line={"color": "#ef553b", "width": 2.5},
         hovertemplate="Trend: %{y:.3f}<extra></extra>",
     ), row=2, col=1)
 
     go_fig.add_trace(go.Scatter(
         x=ts_df["date"], y=ts_df["residual"],
         mode="lines", name="Residual",
-        line=dict(color="#00cc96", width=1),
+        line={"color": "#00cc96", "width": 1},
         hovertemplate="Residual: %{y:.3f}<extra></extra>",
     ), row=3, col=1)
     go_fig.add_hline(y=0, line_dash="dash", line_color="gray", row=3, col=1)
@@ -1287,7 +1285,7 @@ def plot_time_series_decomposition(
 # 18. KPI dashboard
 # ===========================================================================
 
-def plot_kpi_dashboard(kpi_dict: Dict[str, Any]) -> go.Figure:
+def plot_kpi_dashboard(kpi_dict: dict[str, Any]) -> go.Figure:
     """KPI dashboard with gauge-style charts and big-number cards.
 
     Business question: What are the headline operational metrics?
@@ -1330,25 +1328,25 @@ def plot_kpi_dashboard(kpi_dict: Dict[str, Any]) -> go.Figure:
         if steps and domain_max:
             gauge_steps = []
             for j in range(len(steps) - 1):
-                gauge_steps.append(dict(
-                    range=[steps[j], steps[j + 1]],
-                    color="rgba(0,0,0,0.1)",
-                ))
+                gauge_steps.append({
+                    "range": [steps[j], steps[j + 1]],
+                    "color": "rgba(0,0,0,0.1)",
+                })
 
         fig.add_trace(go.Indicator(
             mode="gauge+number",
             value=round(display_val, 2),
-            number=dict(
-                suffix=suffix_display,
-                font=dict(size=26, color="white"),
-            ),
-            gauge=dict(
-                axis=dict(range=[0, domain_max] if domain_max else None, tickcolor="white"),
-                bar=dict(color=color),
-                bgcolor="#1a1a2e",
-                borderwidth=0,
-                steps=gauge_steps,
-            ),
+            number={
+                "suffix": suffix_display,
+                "font": {"size": 26, "color": "white"},
+            },
+            gauge={
+                "axis": {"range": [0, domain_max] if domain_max else None, "tickcolor": "white"},
+                "bar": {"color": color},
+                "bgcolor": "#1a1a2e",
+                "borderwidth": 0,
+                "steps": gauge_steps,
+            },
         ), row=1, col=i + 1)
 
     _apply_plotly_theme(fig, "Operational KPI Dashboard")

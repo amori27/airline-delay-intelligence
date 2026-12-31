@@ -1,10 +1,7 @@
-import json
 import zipfile
 from concurrent.futures import ThreadPoolExecutor, as_completed
-from datetime import datetime, timezone
 from io import BytesIO
 from pathlib import Path
-from typing import Optional
 
 import pandas as pd
 import requests
@@ -36,7 +33,7 @@ BTS_COLUMNS = [
 CANCEL_CODES = {"A": "Carrier", "B": "Weather", "C": "NAS", "D": "Security"}
 
 
-def _download_month(year: int, month: int, timeout: int = 300) -> Optional[pd.DataFrame]:
+def _download_month(year: int, month: int, timeout: int = 300) -> pd.DataFrame | None:
     url = BTS_DOWNLOAD_URL.format(year=year, month=month)
     logger.info("Downloading %s ...", url)
 
@@ -56,7 +53,7 @@ def _download_month(year: int, month: int, timeout: int = 300) -> Optional[pd.Da
                 low_memory=False,
                 usecols=lambda c: c in BTS_COLUMNS,
             )
-    except Exception as exc:
+    except (OSError, ValueError, KeyError, zipfile.BadZipFile) as exc:
         logger.warning("Failed to parse %s: %s", url, exc)
         return None
 
@@ -113,7 +110,7 @@ def download_airport_lookup() -> pd.DataFrame:
         us = df[df["iso_country"] == "US"].copy()
         logger.info("Loaded %d US airports", len(us))
         return us
-    except Exception as exc:
+    except (OSError, ValueError) as exc:
         logger.warning("Failed to download airport codes: %s", exc)
         return pd.DataFrame()
 
@@ -129,7 +126,7 @@ def download_airline_lookup() -> pd.DataFrame:
         df = pd.read_csv(url)
         logger.info("Loaded %d airlines", len(df))
         return df
-    except Exception as exc:
+    except (OSError, ValueError) as exc:
         logger.warning("Failed to download airline lookup: %s", exc)
         return pd.DataFrame()
 
