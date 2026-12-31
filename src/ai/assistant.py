@@ -1,13 +1,12 @@
 import json
 import logging
 import os
-from typing import Optional
 
 logger = logging.getLogger(__name__)
 
 
 class AirlineAnalyticsAssistant:
-    def __init__(self, api_key: Optional[str] = None):
+    def __init__(self, api_key: str | None = None):
         self.api_key = api_key or os.getenv("OPENAI_API_KEY") or os.getenv("OPENROUTER_API_KEY")
         self.provider = self._detect_provider()
         self._client = None
@@ -74,8 +73,10 @@ Most Delayed Route: {analysis.get('worst_route', 'N/A')}
                 "fleet reliability and crew scheduling optimization."
             )
         recommendations.extend([
-            f"Benchmark operational practices of {best} across the industry "
-            "to identify replicable efficiency gains.",
+            (
+                f"Benchmark operational practices of {best} across the industry "
+                "to identify replicable efficiency gains."
+            ),
             f"Conduct root-cause analysis on {worst} to address systemic delays.",
             "Implement real-time delay monitoring dashboards for airport operations teams.",
         ])
@@ -131,7 +132,7 @@ Most Delayed Route: {analysis.get('worst_route', 'N/A')}
             logger.info("LLM analysis generated successfully via %s", self.provider)
             return result
 
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001
             logger.warning("LLM analysis failed (%s), falling back to rule-based: %s", self.provider, exc)
             return self._rule_based_summary(kpis, analysis)
 
@@ -165,16 +166,16 @@ Most Delayed Route: {analysis.get('worst_route', 'N/A')}
                     temperature=0.2,
                 )
                 return resp.choices[0].message.content
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001
             logger.warning("Question answering failed: %s", exc)
             return (
-                f"Unable to process question due to an API error. "
-                f"Falling back to rule-based processing."
+                "Unable to process question due to an API error. "
+                "Falling back to rule-based processing."
             )
 
         return "AI response unavailable."
 
-    def generate_report(self, kpis: dict, analysis: dict, ml_results: Optional[dict] = None) -> str:
+    def generate_report(self, kpis: dict, analysis: dict, ml_results: dict | None = None) -> str:
         summary = self.generate_summary(kpis, analysis)
         report_parts = [
             "# Airline Delay Intelligence — Automated Report\n",

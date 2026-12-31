@@ -7,14 +7,14 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from src.utils.config import settings
-from src.utils.logging import setup_logging
 from src.data.collector import load_dataframe
 from src.ml.pipeline import run_pipeline
+from src.utils.config import settings
+from src.utils.logging import setup_logging
 from src.visualization.charts import (
-    plot_ml_results,
     plot_confusion_matrices,
     plot_feature_importance,
+    plot_ml_results,
 )
 
 
@@ -70,7 +70,7 @@ def main():
         ]
         with open(metrics_path, "w") as f:
             json.dump({
-                "models": results["models"],
+                "models": serializable_metrics,
                 "best_model": results["best_model"],
                 "best_model_roc_auc": results["best_model_roc_auc"],
                 "cross_validation": results["cross_validation"],
@@ -78,20 +78,20 @@ def main():
                 "n_samples": results["n_samples"],
             }, f, indent=2, default=str)
         logger.info("Saved model metrics to %s", metrics_path)
-    except Exception as e:
+    except (OSError, TypeError, ValueError) as e:
         logger.error("Failed to save metrics: %s", e)
 
     try:
         metrics_dict = {m["model_name"]: m for m in results["models"]}
         plot_ml_results(metrics_dict)
         logger.info("Generated ML results comparison chart")
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001
         logger.error("Failed to generate ML results chart: %s", e)
 
     try:
         plot_confusion_matrices(metrics_dict)
         logger.info("Generated confusion matrices chart")
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001
         logger.error("Failed to generate confusion matrices: %s", e)
 
     try:
@@ -99,7 +99,7 @@ def main():
         if best_name in results["feature_importances"]:
             plot_feature_importance(results["feature_importances"][best_name], model_name=best_name)
             logger.info("Generated feature importance chart for %s", best_name)
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001
         logger.error("Failed to generate feature importance chart: %s", e)
 
     logger.info("ML pipeline complete. Artifacts saved to %s", out_dir)

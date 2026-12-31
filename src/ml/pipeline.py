@@ -513,7 +513,7 @@ def cross_validate_model(
         scores = cross_val_score(
             model, X, y, cv=skf, scoring=scoring, n_jobs=-1
         )
-    except Exception:
+    except ValueError:
         scoring = "accuracy"
         scores = cross_val_score(
             model, X, y, cv=skf, scoring=scoring, n_jobs=-1

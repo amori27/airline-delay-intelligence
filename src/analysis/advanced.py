@@ -12,9 +12,9 @@ from scipy import stats as sp_stats
 from .eda import (
     CAUSE_COLUMNS,
     DELAY_THRESHOLD_MIN,
-    _safe_div,
-    _ensure_delay_flag,
     _add_temporal_columns,
+    _ensure_delay_flag,
+    _safe_div,
 )
 
 logger = logging.getLogger(__name__)
@@ -35,7 +35,7 @@ def _numeric_delay_cols(df: pd.DataFrame) -> list[str]:
 
 def _prepare_features(df: pd.DataFrame) -> pd.DataFrame:
     """Build a feature matrix for modelling from raw flight data."""
-    from .eda import SEASON_MAP, TIME_OF_DAY_BINS, TIME_OF_DAY_LABELS  # noqa: E402
+    from .eda import SEASON_MAP, TIME_OF_DAY_BINS, TIME_OF_DAY_LABELS
 
     work = df.copy()
 
@@ -106,7 +106,7 @@ def correlation_analysis(df: pd.DataFrame) -> dict[str, Any]:
     for i, c1 in enumerate(cols):
         for j, c2 in enumerate(cols):
             if i != j:
-                r, p = sp_stats.pearsonr(subset[c1].values, subset[c2].values)
+                _, p = sp_stats.pearsonr(subset[c1].values, subset[c2].values)
                 pval_matrix.iloc[i, j] = p
 
     correlations: dict[str, dict[str, float]] = {}
@@ -221,7 +221,7 @@ def root_cause_analysis(df: pd.DataFrame) -> dict[str, Any]:
             {
                 "airline": airline,
                 "primary_cause": top_cause,
-                "flight_count": int(len(causes)),
+                "flight_count": len(causes),
                 "cause_distribution": {str(k): int(v) for k, v in counts.items()},
             }
         )
@@ -231,7 +231,7 @@ def root_cause_analysis(df: pd.DataFrame) -> dict[str, Any]:
     if contingency.shape[0] < 2 or contingency.shape[1] < 2:
         chi2_result: dict[str, Any] = {"note": "Insufficient data for chi-square test"}
     else:
-        chi2, p_value, dof, expected = sp_stats.chi2_contingency(contingency)
+        chi2, p_value, dof, _ = sp_stats.chi2_contingency(contingency)
         chi2_result = {
             "chi2_statistic": round(float(chi2), 4),
             "p_value": round(float(p_value), 8),
@@ -375,7 +375,7 @@ def feature_importance_analysis(
     if feature_matrix.empty or len(feature_matrix) < 10:
         return {"features_ranked": [], "n_samples": len(feature_matrix)}
 
-    from sklearn.feature_selection import mutual_info_classif  # noqa: E402
+    from sklearn.feature_selection import mutual_info_classif
 
     mi_scores = mutual_info_classif(
         feature_matrix.values,
@@ -447,8 +447,8 @@ def airport_clustering(
         logger.warning("Not enough airports (%d) for %d clusters", len(agg), n_clusters)
         n_clusters = max(1, len(agg))
 
-    from sklearn.cluster import KMeans  # noqa: E402
-    from sklearn.preprocessing import StandardScaler  # noqa: E402
+    from sklearn.cluster import KMeans
+    from sklearn.preprocessing import StandardScaler
 
     scaler = StandardScaler()
     scaled = scaler.fit_transform(agg.values)

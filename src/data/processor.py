@@ -1,5 +1,4 @@
 import logging
-from typing import Optional
 
 import numpy as np
 import pandas as pd
@@ -192,7 +191,6 @@ def remove_outliers(
 
 
 def handle_missing_values(df: pd.DataFrame, threshold: float = 0.5) -> pd.DataFrame:
-    before = df.shape[1]
     null_pct = df.isnull().mean()
     cols_to_drop = null_pct[null_pct > threshold].index.tolist()
     if cols_to_drop:

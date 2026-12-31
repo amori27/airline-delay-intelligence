@@ -5,10 +5,9 @@ from __future__ import annotations
 import logging
 from typing import Any
 
-import numpy as np
 import pandas as pd
 
-from .eda import CAUSE_COLUMNS, DELAY_THRESHOLD_MIN, _safe_div, _ensure_delay_flag
+from .eda import DELAY_THRESHOLD_MIN, _ensure_delay_flag, _safe_div
 
 logger = logging.getLogger(__name__)
 
@@ -101,7 +100,7 @@ def calculate_avg_delay(df: pd.DataFrame) -> dict[str, Any]:
             "std": round(float(series.std(ddof=1)), 2) if len(series) > 1 else 0.0,
             "min": round(float(series.min()), 2),
             "max": round(float(series.max()), 2),
-            "count": int(len(series)),
+            "count": len(series),
         }
 
     result: dict[str, Any] = {

@@ -20,7 +20,7 @@
 
 ## Project Overview
 
-The **Airline Delay Intelligence Platform** is a production-grade analytics system that ingests, processes, and analyses over 3 million US domestic flight records from the Bureau of Transportation Statistics (BTS) On-Time Performance dataset covering 2023--2024. The platform transforms raw aviation data into actionable business intelligence through a multi-stage pipeline encompassing data collection, cleaning, feature engineering, exploratory data analysis, statistical testing, machine learning, and AI-generated executive summaries.
+The **Airline Delay Intelligence Platform** is an analytics system that ingests, processes, and analyses over 3 million US domestic flight records from the Bureau of Transportation Statistics (BTS) On-Time Performance dataset covering 2023--2024. The platform transforms raw aviation data into actionable business intelligence through a multi-stage pipeline encompassing data collection, cleaning, feature engineering, exploratory data analysis, statistical testing, machine learning, and AI-generated executive summaries.
 
 At its core, the platform answers critical business questions: *Which airlines are most reliable?* *What time of day carries the highest delay risk?* *Which airport hubs suffer the worst cascading delays?* *How much revenue do delays cost the industry annually?* By combining rigorous statistical methods with modern ML techniques and LLM-powered analysis, the platform provides airline operations teams, airport authorities, and travel industry analysts with a comprehensive decision-support tool.
 

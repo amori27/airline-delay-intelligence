@@ -1,13 +1,19 @@
 #!/usr/bin/env python3
 """Run the complete Airline Delay Intelligence data pipeline."""
-import argparse, sys, logging
+import argparse
+import sys
 from pathlib import Path
+
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from src.utils.config import settings
-from src.utils.logging import setup_logging
-from src.data.collector import download_bts_data, download_airport_lookup, save_dataframe
+from src.data.collector import (
+    download_airport_lookup,
+    download_bts_data,
+    save_dataframe,
+)
 from src.data.processor import clean_flight_data, engineer_features, remove_outliers
+from src.utils.logging import setup_logging
+
 
 def main():
     parser = argparse.ArgumentParser(description="Airline Delay Intelligence Pipeline")
